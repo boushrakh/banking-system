@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Payments — Banking Management{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+    <h1 class="h4 mb-0 fw-semibold">Payments</h1>
+    <p class="text-muted small mb-0">Manage and track your outgoing payments.</p>
+</div>
+
+<div class="row">
+    <!-- New Payment Form -->
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-plus-circle me-2"></i>New Payment
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('payments') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="account_id" class="form-label">From Account</label>
+                        <select class="form-select" id="account_id" name="account_id" required>
+                            <option value="">Select Account</option>
+                            {% for account in accounts %}
+                            <option value="{{ account.id }}">
+                                {{ account.account_number }} (Balance: ${{ "%.2f"|format(account.balance) }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount ($)</label>
+                        <input type="number" class="form-control" id="amount" name="amount" 
+                               step="0.01" min="0.01" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="beneficiary" class="form-label">Beneficiary</label>
+                        <input type="text" class="form-control" id="beneficiary" name="beneficiary" 
+                               placeholder="Recipient name or account" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason (Optional)</label>
+                        <input type="text" class="form-control" id="reason" name="reason" 
+                               placeholder="Payment description">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-send me-2"></i>Send Payment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments List -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul me-2"></i>Payment History
+                    </h5>
+                    <span class="badge bg-primary">{{ payments|length }} payments</span>
+                </div>
+                
+                <!-- Search and Filter -->
+                <div class="mt-3">
+                    <form method="GET" class="row g-2">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control form-control-sm" 
+                                   name="search" value="{{ search_query }}" 
+                                   placeholder="Search by beneficiary or reason...">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="date" class="form-control form-control-sm" 
+                                   name="date" value="{{ date_filter }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card-body p-0">
+                {% if payments %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Account</th>
+                                <th>Beneficiary</th>
+                                <th>Amount</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td class="small text-muted">{{ payment.formatted_date }}</td>
+                                <td class="font-monospace small">{{ payment.account_number }}</td>
+                                <td>
+                                    <strong>{{ payment.beneficiary }}</strong>
+                                </td>
+                                <td class="text-danger fw-semibold">
+                                    -${{ "%.2f"|format(payment.amount) }}
+                                </td>
+                                <td class="small text-muted">
+                                    {{ payment.reason or "—" }}
+                                </td>
+                                <td>
+                                    {% if payment.status == 'COMPLETED' %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% elif payment.status == 'PENDING' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% elif payment.status == 'FAILED' %}
+                                        <span class="badge bg-danger">Failed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-credit-card-2-front text-muted" style="font-size: 3rem;"></i>
+                    <h5 class="text-muted mt-3">No payments found</h5>
+                    <p class="text-muted small">
+                        {% if search_query or date_filter %}
+                            No payments match your search criteria.
+                            <a href="{{ url_for('payments') }}" class="text-decoration-none">Clear filters</a>
+                        {% else %}
+                            You haven't made any payments yet.
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+    {% for category, message in messages %}
+    <div class="toast show" role="alert">
+        <div class="toast-header">
+            <i class="bi {% if category == 'success' %}bi-check-circle-fill text-success{% elif category == 'danger' %}bi-exclamation-triangle-fill text-danger{% else %}bi-info-circle-fill text-info{% endif %} me-2"></i>
+            <strong class="me-auto">Notification</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body">
+            {{ message }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<script>
+// Auto-hide toast messages after 5 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        const toasts = document.querySelectorAll('.toast');
+        toasts.forEach(toast => {
+            toast.classList.remove('show');
+        });
+    }, 5000);
+});
+</script>
+
+{% endblock %}

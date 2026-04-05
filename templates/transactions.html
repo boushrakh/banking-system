@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Transactions — Banking Management{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+    <h1 class="h4 mb-0 fw-semibold">All Transactions</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="background-color:#fdeaea;border-radius:15px;">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="text-muted small mb-1">Total Income</div>
+                        <div class="fw-bold fs-4 mb-2">${{ "%.2f"|format(stats.total_income or 0) }}</div>
+                        <div class="text-muted small">**** **** **** {{ stats.card_1_last4 }}</div>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;background-color:#f8b4b4;">
+                        <i class="bi bi-cash-stack text-danger fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="background-color:#f3e5f5;border-radius:15px;">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="text-muted small mb-1">Total Expense</div>
+                        <div class="fw-bold fs-4 mb-2">${{ "%.2f"|format(stats.total_expense or 0) }}</div>
+                        <div class="text-muted small">**** **** **** {{ stats.card_2_last4 }}</div>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;background-color:#d7b7f2;">
+                        <i class="bi bi-arrow-down-right text-purple fs-5" style="color:#6f42c1;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="background-color:#e8f5e9;border-radius:15px;">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="text-muted small mb-1">Completed</div>
+                        <div class="fw-bold fs-4 mb-2">{{ stats.completed_count or 0 }}</div>
+                        <div class="text-muted small">**** **** **** {{ stats.card_3_last4 }}</div>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;background-color:#bde6c2;">
+                        <i class="bi bi-check2-circle text-success fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="background-color:#e3f2fd;border-radius:15px;">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="text-muted small mb-1">Total Volume</div>
+                        <div class="fw-bold fs-4 mb-2">${{ "%.2f"|format(stats.total_volume or 0) }}</div>
+                        <div class="text-muted small">**** **** **** {{ stats.card_4_last4 }}</div>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;background-color:#b9dcfb;">
+                        <i class="bi bi-graph-up-arrow text-primary fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:15px;">
+    <div class="card-header bg-transparent border-0 pt-3 pb-0">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="ms-auto d-none d-md-block">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="bi bi-filter"></i></span>
+                    <input class="form-control" type="search" placeholder="Filter transactions…" data-table-filter="#transactionsTable">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 interactive-table" id="transactionsTable" data-details-title="Transaction details">
+            <thead style="background-color:#6f42c1;color:#fff;">
+                <tr>
+                    <th class="fw-semibold small">ID</th>
+                    <th class="fw-semibold small">Account #</th>
+                    <th class="fw-semibold small">Customer</th>
+                    <th class="fw-semibold small">Type</th>
+                    <th class="fw-semibold small">Category</th>
+                    <th class="fw-semibold small">Status</th>
+                    <th class="fw-semibold small">Amount</th>
+                    <th class="fw-semibold small">Description</th>
+                    <th class="fw-semibold small">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr class="table-row-click"
+                    data-details='{"ID":"{{ tx.id }}","Account #":"{{ tx.account_number|e }}","Customer":"{{ tx.customer_name|e }}","Type":"{{ tx.transaction_type|e }}","Category":"{{ tx.category|e }}","Status":"{{ tx.status|e }}","Amount":"{{ "%.2f"|format(tx.amount) }}","Description":"{{ (tx.description or "—")|e }}","Date":"{{ tx.created_at }}"}'>
+                    <td><span class="text-muted">#{{ tx.id }}</span></td>
+                    <td><code>{{ tx.account_number }}</code></td>
+                    <td>{{ tx.customer_name }}</td>
+                    <td>
+                        {% if tx.transaction_type == 'DEPOSIT' %}
+                        <span class="badge bg-success">Deposit</span>
+                        {% else %}
+                        <span class="badge bg-danger">Withdrawal</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="text-muted">{{ tx.category }}</span></td>
+                    <td>
+                        {% if tx.status == 'Completed' %}
+                        <span class="badge rounded-pill bg-success">Completed</span>
+                        {% elif tx.status == 'Pending' %}
+                        <span class="badge rounded-pill bg-warning text-dark">Pending</span>
+                        {% else %}
+                        <span class="badge rounded-pill bg-danger">Declined</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ "%.2f"|format(tx.amount) }}</td>
+                    <td>{{ tx.description or '—' }}</td>
+                    <td><span class="text-muted small">{{ tx.created_at }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-5">No transactions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot style="background-color:#6f42c1;color:#fff;">
+                <tr>
+                    <td colspan="9" class="fw-semibold">
+                        <div class="d-flex justify-content-end">
+                            Total: ${{ "%.2f"|format(total_amount or 0) }}
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

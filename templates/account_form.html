@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Add Account — Banking Management{% endblock %}
+{% block page_title %}Add Account{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+    <h1 class="h4 mb-0 fw-semibold">Add Account</h1>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="post" class="row g-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-12">
+                <label for="customer_id" class="form-label">Customer <span class="text-danger">*</span></label>
+                <select class="form-select" name="customer_id" id="customer_id" required>
+                    <option value="">Select customer</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}">{{ customer.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="account_number" class="form-label">Account Number <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="account_number" id="account_number" required>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="account_type" class="form-label">Account Type</label>
+                <select class="form-select" name="account_type" id="account_type" required>
+                    <option value="SAVINGS">Savings</option>
+                    <option value="CURRENT">Current</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="initial_deposit" class="form-label">Initial Deposit</label>
+                <input type="number" class="form-control" name="initial_deposit" id="initial_deposit" step="0.01" min="0" value="0">
+            </div>
+            <div class="col-12 d-flex gap-2 pt-2">
+                <button type="submit" class="btn btn-primary">Create Account</button>
+                <a href="{{ url_for('list_accounts') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

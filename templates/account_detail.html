@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Account {{ account.account_number }} — Banking Management{% endblock %}
+{% block page_title %}Account {{ account.account_number }}{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+    <h1 class="h4 mb-0 fw-semibold">Account {{ account.account_number }}</h1>
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pt-3 pb-0">
+                <h2 class="h6 mb-0 fw-semibold">Details</h2>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Customer</span><span>{{ account.customer_name }}</span></li>
+                    <li class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Type</span><span class="badge bg-light text-dark">{{ account.account_type }}</span></li>
+                    <li class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Balance</span><span class="fw-semibold">{{ '%.2f'|format(account.balance) }}</span></li>
+                    <li class="d-flex justify-content-between py-2"><span class="text-muted">Created</span><span class="small">{{ account.created_at }}</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pt-3 pb-0">
+                <h2 class="h6 mb-0 fw-semibold">New Transaction</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" class="row g-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="col-12">
+                        <label for="amount" class="form-label">Amount <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" name="amount" id="amount" required>
+                    </div>
+                    <div class="col-12">
+                        <label for="description" class="form-label">Description</label>
+                        <input type="text" class="form-control" name="description" id="description" placeholder="Optional">
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" name="action" value="deposit" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Deposit</button>
+                        <button type="submit" name="action" value="withdraw" class="btn btn-danger"><i class="bi bi-dash-lg me-1"></i>Withdraw</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<h2 class="h5 fw-semibold mb-3">Transaction History</h2>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-muted fw-semibold small">ID</th>
+                    <th class="text-muted fw-semibold small">Type</th>
+                    <th class="text-muted fw-semibold small">Amount</th>
+                    <th class="text-muted fw-semibold small">Description</th>
+                    <th class="text-muted fw-semibold small">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td><span class="text-muted">#{{ tx.id }}</span></td>
+                    <td>
+                        {% if tx.transaction_type == 'DEPOSIT' %}
+                        <span class="badge bg-success">Deposit</span>
+                        {% else %}
+                        <span class="badge bg-danger">Withdrawal</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ '%.2f'|format(tx.amount) }}</td>
+                    <td>{{ tx.description or '—' }}</td>
+                    <td><span class="text-muted small">{{ tx.created_at }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5">No transactions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

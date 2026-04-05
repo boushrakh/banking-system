@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Banking Management{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-bank">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 dashboard-hero">
+        <div>
+            <p class="text-muted small mb-1">Welcome back</p>
+            <h1 class="h3 mb-0 fw-bold text-dark">Hello, {{ session.get('username') }}</h1>
+            <p class="text-muted small mb-0">Here is your financial overview.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                <i class="bi bi-arrow-down-left me-1"></i>Income {{ "{:,.2f}".format(income_total or 0) }}
+            </span>
+            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                <i class="bi bi-arrow-up-right me-1"></i>Expense {{ "{:,.2f}".format(expense_total or 0) }}
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="stat-card-bank card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small mb-1">Total balance</p>
+                            <p class="h4 mb-0 fw-bold text-dark">${{ "{:,.2f}".format(total_balance or 0) }}</p>
+                        </div>
+                        <span class="stat-icon-bank bg-primary-subtle text-primary"><i class="bi bi-wallet2"></i></span>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">Across all accounts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="stat-card-bank card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small mb-1">Accounts</p>
+                            <p class="h4 mb-0 fw-bold text-dark">{{ accounts_count }}</p>
+                        </div>
+                        <span class="stat-icon-bank bg-success-subtle text-success"><i class="bi bi-bank"></i></span>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">Active bank accounts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="stat-card-bank card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small mb-1">Transactions</p>
+                            <p class="h4 mb-0 fw-bold text-dark">{{ transactions_count }}</p>
+                        </div>
+                        <span class="stat-icon-bank bg-info-subtle text-info"><i class="bi bi-arrow-left-right"></i></span>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">All time</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="stat-card-bank card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small mb-1">Customers</p>
+                            <p class="h4 mb-0 fw-bold text-dark">{{ customers_count }}</p>
+                        </div>
+                        <span class="stat-icon-bank bg-warning-subtle text-warning"><i class="bi bi-people-fill"></i></span>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">Registered profiles</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 g-lg-4 mb-4 align-items-stretch">
+        <div class="col-12 col-lg-5 col-xl-4">
+            <div class="bank-card-visual text-white">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <div class="small opacity-75">Debit</div>
+                        <div class="fw-semibold">Premium</div>
+                    </div>
+                    <i class="bi bi-wifi fs-4 opacity-75" style="transform: rotate(90deg);"></i>
+                </div>
+                <div class="bank-card-number mb-4">
+                    <span>••••</span> <span>••••</span> <span>••••</span> <span class="fw-semibold">4242</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <div class="small opacity-75">Card holder</div>
+                        <div class="text-uppercase fw-semibold">{{ session.get('username') }}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="small opacity-75">Expires</div>
+                        <div class="fw-semibold">12/28</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-7 col-xl-8">
+            <div class="card border-0 shadow-sm h-100 chart-card">
+                <div class="card-header bg-transparent border-0 d-flex flex-wrap justify-content-between align-items-center pt-3 pb-0 gap-2">
+                    <div>
+                        <h2 class="h6 mb-0 fw-semibold">Cash flow</h2>
+                        <p class="text-muted small mb-0">Income vs expense (6 months)</p>
+                    </div>
+                </div>
+                <div class="card-body pt-2">
+                    <div class="chart-wrap">
+                        <canvas id="chartCashflow" height="120" aria-label="Cash flow chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm h-100 chart-card">
+                <div class="card-header bg-transparent border-0 pt-3 pb-0">
+                    <h2 class="h6 mb-0 fw-semibold">Accounts by balance</h2>
+                    <p class="text-muted small mb-0">Distribution (donut)</p>
+                </div>
+                <div class="card-body d-flex justify-content-center align-items-center py-4">
+                    <div class="donut-wrap">
+                        <canvas id="chartAccountsDonut" width="220" height="220" aria-label="Accounts donut chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h6 mb-0 fw-semibold">Recent activity</h2>
+                        <p class="text-muted small mb-0">Latest movements</p>
+                    </div>
+                </div>
+                <div class="list-group list-group-flush rounded-3 activity-list">
+                    {% for tx in recent_activity %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center gap-3 border-0 border-bottom">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <span class="activity-icon {% if tx.transaction_type == 'DEPOSIT' %}activity-in{% else %}activity-out{% endif %}">
+                                {% if tx.transaction_type == 'DEPOSIT' %}
+                                <i class="bi bi-arrow-down-left"></i>
+                                {% else %}
+                                <i class="bi bi-arrow-up-right"></i>
+                                {% endif %}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="fw-semibold text-truncate">{{ tx.description or 'Transaction' }}</div>
+                                <div class="text-muted small text-truncate">{{ tx.customer_name }} · {{ tx.account_number }}</div>
+                            </div>
+                        </div>
+                        <div class="text-end flex-shrink-0">
+                            <div class="fw-semibold {% if tx.transaction_type == 'DEPOSIT' %}text-success{% else %}text-danger{% endif %}">
+                                {% if tx.transaction_type == 'DEPOSIT' %}+{% else %}-{% endif %}${{ "%.2f"|format(tx.amount) }}
+                            </div>
+                            <div class="text-muted small">{{ tx.created_at }}</div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="list-group-item border-0 text-muted">No activity yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0 pt-3 pb-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="h6 mb-0 fw-semibold">Recent transactions</h2>
+                    <p class="text-muted small mb-0">Filter by keyword (client-side)</p>
+                </div>
+                <div class="input-group input-group-sm dashboard-tx-filter" style="max-width: 280px;">
+                    <span class="input-group-text bg-white"><i class="bi bi-funnel"></i></span>
+                    <input type="search" class="form-control" id="dashboardTxFilter" placeholder="Search status, amount, name…" autocomplete="off">
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 interactive-table" id="dashboardTxTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-muted fw-semibold small">Date</th>
+                        <th class="text-muted fw-semibold small">Type</th>
+                        <th class="text-muted fw-semibold small">Description</th>
+                        <th class="text-muted fw-semibold small">Amount</th>
+                        <th class="text-muted fw-semibold small">Category</th>
+                        <th class="text-muted fw-semibold small">Status</th>
+                        <th class="text-muted fw-semibold small text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in recent_transactions %}
+                    {% set category = tx.category if tx.category else 'General' %}
+                    {% set status = tx.status if tx.status else 'Completed' %}
+                    <tr class="dashboard-tx-row">
+                        <td><span class="text-muted small">{{ tx.created_at }}</span></td>
+                        <td>
+                            {% if tx.transaction_type == 'DEPOSIT' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Income</span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Expense</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ tx.description or '—' }}</td>
+                        <td class="fw-semibold">${{ "%.2f"|format(tx.amount) }}</td>
+                        <td><span class="text-muted">{{ category }}</span></td>
+                        <td>
+                            {% if status == 'Completed' %}
+                            <span class="badge rounded-pill bg-success">Success</span>
+                            {% elif status == 'Pending' %}
+                            <span class="badge rounded-pill bg-warning text-dark">Pending</span>
+                            {% elif status == 'Declined' %}
+                            <span class="badge rounded-pill bg-danger">Failed</span>
+                            {% else %}
+                            <span class="badge rounded-pill bg-secondary">{{ status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('account_detail', account_id=tx.account_id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">No transactions yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script id="dashboard-chart-data" type="application/json">
+{{ {
+  'labels': chart_labels,
+  'income': chart_income,
+  'expense': chart_expense,
+  'donutLabels': donut_labels,
+  'donutValues': donut_values,
+  'donutColors': donut_colors
+}|tojson }}
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

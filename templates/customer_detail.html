@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Customer Details — Banking Management{% endblock %}
+{% block page_title %}Customer Details{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 mb-0 fw-semibold">Customer Details</h1>
+        <p class="text-muted small mb-0">Review details, edit information, or remove this customer.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('edit_customer', customer_id=customer.id) }}" class="btn btn-secondary">
+            <i class="bi bi-pencil-square me-1"></i>Edit
+        </a>
+        <form method="post" action="{{ url_for('delete_customer', customer_id=customer.id) }}" onsubmit="return confirm('Supprimer ce client ? Cette action est irréversible.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i>Delete
+            </button>
+        </form>
+        <a href="{{ url_for('list_customers') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:15px;">
+    <div class="card-body">
+        {% set parts = (customer.name or '').split() %}
+        {% set first = parts[0] if parts|length > 0 else '' %}
+        {% set second = parts[1] if parts|length > 1 else '' %}
+        {% set initials = (first[:1] ~ second[:1])|upper %}
+        {% if initials == '' %}
+            {% set initials = ((customer.name or customer.email or 'C')[:1])|upper %}
+        {% endif %}
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center border border-2"
+                     style="width:48px;height:48px;background-color:#f8f9fa;">
+                    <span class="fw-semibold">{{ initials }}</span>
+                </div>
+                <div>
+                    <div class="text-muted small">#{{ customer.id }}</div>
+                    <div class="fw-bold fs-5">{{ customer.name|e }}</div>
+                    <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
+                        <span class="badge rounded-pill {{ 'bg-success' if customer.status == 'Actif' else 'bg-secondary' }}">
+                            {{ customer.status }}
+                        </span>
+                        <span class="text-muted small">{{ accounts_count }} account(s)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-end">
+                <div class="text-muted small">Date d'adhesion</div>
+                <div class="fw-semibold">
+                    {{ customer.created_at.strftime('%d/%m/%Y') if customer.created_at is not none else '—' }}
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="text-muted small mb-1">Email</div>
+                <div class="fw-semibold">{{ customer.email or '—' }}</div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="text-muted small mb-1">Telephone</div>
+                <div class="fw-semibold">{{ customer.phone or '—' }}</div>
+            </div>
+            <div class="col-12">
+                <div class="text-muted small mb-1">Address</div>
+                <div class="fw-semibold">{{ customer.address or '—' }}</div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="h6 mb-0 fw-semibold">Accounts</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background-color:#6f42c1;color:#fff;">
+                        <tr>
+                            <th class="fw-semibold small">N° de Compte</th>
+                            <th class="fw-semibold small">Type</th>
+                            <th class="fw-semibold small">Solde</th>
+                            <th class="fw-semibold small">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account in accounts %}
+                            {% set acc_type = (account.account_type or '')|lower %}
+                            {% if 'epargne' in acc_type or 'savings' in acc_type %}
+                                {% set type_label = 'Epargne' %}
+                            {% else %}
+                                {% set type_label = 'Courant' %}
+                            {% endif %}
+                            {% set bal = (account.balance or 0)|float %}
+                            <tr>
+                                <td><code>{{ account.account_number }}</code></td>
+                                <td>
+                                    <span class="badge rounded-pill bg-light text-dark">{{ type_label }}</span>
+                                </td>
+                                <td class="fw-semibold {{ 'text-success' if bal > 0 else 'text-muted' }}">
+                                    {{ "{:,.2f}".format(bal) }} MAD
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('account_detail', account_id=account.id) }}" class="btn btn-sm btn-outline-primary">
+                                        Voir Transactions
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No accounts found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

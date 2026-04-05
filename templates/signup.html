@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Sign up — Banking Management{% endblock %}
+{% block content %}
+<!-- Auth layout (signup) -->
+<main class="auth-wrapper">
+    <div class="auth-card card shadow">
+        <div class="card-body p-4 p-md-5">
+            <div class="auth-header text-center mb-4">
+                <i class="bi bi-bank2 auth-logo"></i>
+                <h1 class="h4 mb-1 mt-2">Create Account</h1>
+                <p class="text-muted small">Join Banking Management system</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} py-2 small">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="name" id="name"
+                               placeholder="Enter your full name" required autofocus>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" name="email" id="email"
+                               placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" name="phone" id="phone"
+                               placeholder="+1234567890" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" id="password"
+                           placeholder="Create a strong password" required>
+                    <div class="form-text small text-muted">
+                        Must be at least 8 characters with uppercase, lowercase, and number
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" name="confirm_password" id="confirm_password"
+                           placeholder="Confirm your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mb-3">Create Account</button>
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">
+                        Already have an account?
+                        <a href="{{ url_for('login') }}" class="text-decoration-none">Sign in</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+// Password strength indicator
+document.getElementById('password').addEventListener('input', function() {
+    const password = this.value;
+    const confirmPassword = document.getElementById('confirm_password');
+
+    // Enable/disable confirm password field based on password length
+    confirmPassword.disabled = password.length === 0;
+
+    // Basic password validation feedback
+    const hasUpper = /[A-Z]/.test(password);
+    const hasLower = /[a-z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const isLongEnough = password.length >= 8;
+
+    // Visual feedback could be added here if needed
+});
+
+// Confirm password validation
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+
+    if (confirmPassword && password !== confirmPassword) {
+        this.setCustomValidity('Passwords do not match');
+    } else {
+        this.setCustomValidity('');
+    }
+});
+
+// Phone number formatting (optional enhancement)
+document.getElementById('phone').addEventListener('input', function() {
+    let value = this.value.replace(/\D/g, '');
+    if (value.length > 0) {
+        if (value.length <= 3) {
+            value = value;
+        } else if (value.length <= 6) {
+            value = value.slice(0, 3) + '-' + value.slice(3);
+        } else {
+            value = value.slice(0, 3) + '-' + value.slice(3, 6) + '-' + value.slice(6, 10);
+        }
+        this.value = value;
+    }
+});
+</script>
+{% endblock %}
